@@ -84,8 +84,11 @@
 
 using namespace alchemy;
 
+#ifndef FW_VERSION
+#define FW_VERSION "0.13.0-beta"
+#endif
 /* BETA: the one version string — HELLO's version field, the descriptor, the page's footer. */
-static constexpr const char* kFirmwareVersion = "0.13.0-beta";
+static constexpr const char* kFirmwareVersion = FW_VERSION;
 
 constexpr float kSr       = 48000.f;
 /* PADS (docs/packages/pads.md): the planes grew 25 → 45 s. A break (a load, a loop take) still fills at most

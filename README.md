@@ -299,6 +299,33 @@ permission (`THIRD_PARTY.md`). **Luke / Hermetic Modular**: the Alchemy Lab
 and its SDK. **Émilie Gillet / Mutable Instruments**: the Grids drum map.
 **Nick Collins**: the breakbeat-cutting grammars this one leans on.
 
+## Releases
+
+Releases are automated via [release-please](.github/workflows/release-please.yml)
+using [Conventional Commits](https://www.conventionalcommits.org/) on `main`
+(following the standardized `alchemy-template` release workflow):
+
+1. **Enable PR creation for GitHub Actions** once in repository settings:
+   **Settings → Actions → General → Workflow permissions → Allow GitHub
+   Actions to create and approve pull requests**.
+2. **Commit with prefixes** such as `feat:` (bumps minor pre-1.0), `fix:`, or
+   `refactor:` (bumps patch).
+3. **Merge the release PR:** `release-please` maintains an open PR that updates
+   `version.txt`, `.release-please-manifest.json`, and `CHANGELOG.md`. Merging
+   that PR creates the `vX.Y.Z` git tag and GitHub Release.
+4. **Automatic firmware artifacts:** On release creation, the `build-release`
+   job checks out the tag (with `vendor/capicola`), sets up the patched sibling
+   `alchemy-sdk` (`v0.13.0` + `sdk-patches/`) and `DaisySP-LGPL`, builds the
+   firmware for `BOARD=v2`, runs `make sdramcheck`, and attaches
+   `audiothurgist-vX.Y.Z.bin`, `audiothurgist-vX.Y.Z.elf`, optional
+   `audiothurgist-vX.Y.Z.descriptor.json` (when `audiothurgist.descriptor.json`
+   is present), and `SHA256SUMS.txt` to the release. Each binary stamps
+   `version.txt` (`FW_VERSION`) and the short commit hash (`FW_GIT_HASH`) into
+   HostLink.
+5. **Manual backfill / rebuild:** To attach or rebuild artifacts for an existing
+   release tag, run **Actions → Release → Run workflow** and enter the tag
+   (e.g., `v0.13.1`).
+
 ## License
 
 AGPL-3.0. See `LICENSE` and `THIRD_PARTY.md`.

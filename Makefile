@@ -50,11 +50,12 @@ endif
 # The SDK sizes its CDC rings and frame buffers from this, all in DTCM (.bss):
 # 1024 costs ~6 KB there, 2048 would cost ~18 KB and leave the stack ~17 KB.
 C_DEFS += -DALCHEMY_HOSTLINK_MAX_BODY=1024
-# Stamp the build so the module can say which one it is (Kyklophoria's rule:
-# without it every flash reported the same string). HELLO's git field carries it.
-GIT_HASH := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
-GIT_DIRTY := $(shell git diff --quiet 2>/dev/null || echo -dirty)
-C_DEFS += -DBB_GIT_HASH=\"$(GIT_HASH)$(GIT_DIRTY)\"
+# ── Version stamp (HostLink HELLO + descriptor) ─────────────────────────────
+# version.txt is maintained by release-please; the short git hash marks
+# exactly which commit a binary came from (+ "-dirty" for local changes).
+FW_VERSION  := $(shell cat version.txt 2>/dev/null || echo 0.13.0-beta)
+FW_GIT_HASH := $(shell git describe --always --dirty --abbrev=7 --exclude '*' 2>/dev/null || echo dev)
+C_DEFS += -DFW_VERSION='"$(FW_VERSION)"' -DFW_GIT_HASH='"$(FW_GIT_HASH)"' -DBB_GIT_HASH='"$(FW_GIT_HASH)"'
 
 APP_TYPE = BOOT_SRAM
 # Local linker adds .axi_bss in AXI SRAM — upstream's SRAM linker leaves it
@@ -82,6 +83,10 @@ endif
 .PHONY: libdaisy
 libdaisy:
 	$(MAKE) -C $(LIBDAISY_DIR)
+
+# Helper for CI / scripts to query evaluated Makefile variables (e.g. `make -s print-TARGET`).
+print-%:
+	@printf '%s\n' '$($*)'
 
 USBPID ?= df11
 .PHONY: program-live
